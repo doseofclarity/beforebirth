@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Concepts Before Birth – Genetics, Teratogens & Prenatal Testing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        .transition-all { transition: all 0.3s ease; }
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.375rem;
+            padding: 0 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            box-shadow: inset 0 0 0 1px #94a3b8;
+        }
+        .recall-mode .reveal-text:hover,
+        .recall-mode .reveal-text.revealed {
+            background-color: #fed7aa;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #ea580c; border-radius: 8px; }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .quiz-feedback-correct { background-color: #dcfce7; border-left: 4px solid #22c55e; }
+        .quiz-feedback-wrong { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+        .locked-section { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { prenatal: { light: '#ffedd5', DEFAULT: '#ea580c', dark: '#c2410c' } } } }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-prenatal-dark text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40">
+            <i class="fa-solid fa-bars text-2xl"></i>
+        </button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none">
+            <i class="fa-solid fa-dna mr-2"></i> Before Birth
+        </h1>
+        <div class="w-8"></div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-transform duration-300 shrink-0 border-r border-slate-200">
+        <div class="p-6 bg-gradient-to-br from-prenatal-dark to-prenatal text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-solid fa-fetus mr-2"></i> Before Birth</h1>
+            <p class="text-sm text-slate-200 mt-1 font-medium">Genetics · Teratogens · Prenatal Development & Testing</p>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 bg-prenatal-light text-prenatal-dark border-r-4 border-prenatal-dark transition-colors"><i class="fa-solid fa-house w-6 nav-icon"></i><i class="fa-solid fa-lock w-6 hidden"></i> Home / Start</button></li>
+                <li><button onclick="showSection('genetics')" id="btn-genetics" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-dna w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Genetic Inheritance</button></li>
+                <li><button onclick="showSection('chromosomal')" id="btn-chromosomal" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-chromosome w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Chromosomal Disorders</button></li>
+                <li><button onclick="showSection('teratogens')" id="btn-teratogens" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-skull-crossbones w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Teratogens & Prevention</button></li>
+                <li><button onclick="showSection('fetaldev')" id="btn-fetaldev" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-baby-carriage w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Fetal Development (Trimesters)</button></li>
+                <li><button onclick="showSection('prenataldx')" id="btn-prenataldx" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-microscope w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Prenatal Diagnostics</button></li>
+                <li><button onclick="showSection('rh')" id="btn-rh" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-hand-holding-heart w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Rh Incompatibility</button></li>
+                <li><button onclick="showSection('mnemonics')" id="btn-mnemonics" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-brain w-6 text-prenatal nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Mnemonics & Summary</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Final Exam (40 Items)</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-prenatal mr-1"></i> Active Recall</span>
+            <span class="mr-3 text-sm font-bold text-slate-700 md:hidden"><i class="fa-solid fa-brain text-prenatal"></i></span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 focus:outline-none shadow-inner pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+            <!-- HOME SECTION -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-prenatal-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5 pointer-events-none"><i class="fa-solid fa-dna text-[20rem]"></i></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-prenatal-light mb-6 shadow-sm border border-white/20">
+                            <i class="fa-solid fa-book-open text-5xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-300 mb-2 uppercase tracking-widest">Maternal & Child Health Nursing</h3>
+                        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight drop-shadow-md">Concepts Before Birth</h1>
+                        <div class="bg-white/10 backdrop-blur inline-block px-6 py-3 rounded-full mb-10 border border-white/20">
+                            <p class="text-lg text-white font-medium">Genetics · Teratogens · Prenatal Development & Testing</p>
+                        </div>
+                        <button onclick="unlockFirstSection()" class="bg-slate-600 hover:bg-slate-500 text-white font-black py-4 px-10 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto focus:outline-none">
+                            Begin Module <i class="fa-solid fa-arrow-right ml-3"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 1: Genetic Inheritance -->
+            <section id="genetics" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-prenatal pb-3"><i class="fa-solid fa-dna text-prenatal mr-4"></i> Genetic Inheritance</h2>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-slate-50 p-4 rounded-xl">
+                            <h3 class="font-bold">Patterns of Inheritance</h3>
+                            <ul class="list-disc pl-5 mt-2 space-y-1 text-sm">
+                                <li><strong>Autosomal dominant:</strong> One affected parent → 50% risk. e.g., Huntington’s, Marfan.</li>
+                                <li><strong>Autosomal recessive:</strong> Both parents carriers → 25% affected. e.g., cystic fibrosis, PKU, Tay‑Sachs.</li>
+                                <li><strong>X‑linked recessive:</strong> Males affected; females carriers. e.g., hemophilia, Duchenne MD.</li>
+                                <li><strong>X‑linked dominant:</strong> Rare. Affected males pass to all daughters.</li>
+                                <li><strong>Mitochondrial:</strong> Inherited from mother.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-amber-50 p-4 rounded-xl">
+                            <h3 class="font-bold">Genetic Counseling Indications</h3>
+                            <ul class="list-disc pl-5 mt-2 text-sm">
+                                <li>Advanced maternal age (≥35)</li>
+                                <li>Family history of genetic disorder</li>
+                                <li>Previous child with anomaly or chromosomal abnormality</li>
+                                <li>Recurrent miscarriages</li>
+                                <li>Consanguinity (parents related)</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 p-3 rounded-lg mt-3 text-sm"><i class="fa-regular fa-lightbulb"></i> <strong>Key concept:</strong> Autosomal dominant disorders appear in every generation; recessive may skip generations.</div>
+                    <button onclick="openQuiz('genetics')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- SECTION 2: Chromosomal Disorders -->
+            <section id="chromosomal" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-prenatal pb-3"><i class="fa-solid fa-chromosome text-prenatal mr-4"></i> Common Chromosomal Disorders</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm border">
+                            <thead class="bg-prenatal text-white"><tr><th class="p-2">Disorder</th><th class="p-2">Karyotype</th><th class="p-2">Key Features</th></tr></thead>
+                            <tbody>
+                                <tr><td class="p-2 border">Down syndrome</td><td class="p-2 border reveal-text">Trisomy 21</td><td class="p-2 border">Epicanthal folds, simian crease, hypotonia, heart defects</td></tr>
+                                <tr class="bg-slate-50"><td class="p-2 border">Edwards syndrome</td><td class="p-2 border reveal-text">Trisomy 18</td><td class="p-2 border">Rocker-bottom feet, low-set ears, severe cognitive delay, early death</td></tr>
+                                <tr><td class="p-2 border">Patau syndrome</td><td class="p-2 border reveal-text">Trisomy 13</td><td class="p-2 border">Cleft lip/palate, polydactyly, holoprosencephaly</td></tr>
+                                <tr class="bg-slate-50"><td class="p-2 border">Turner syndrome</td><td class="p-2 border reveal-text">45,XO</td><td class="p-2 border">Short stature, webbed neck, streak ovaries, coarctation of aorta</td></tr>
+                                <tr><td class="p-2 border">Klinefelter syndrome</td><td class="p-2 border reveal-text">47,XXY</td><td class="p-2 border">Tall stature, small testes, gynecomastia, infertility</td></tr>
+                                <tr class="bg-slate-50"><td class="p-2 border">Cri‑du‑chat</td><td class="p-2 border reveal-text">Deletion 5p</td><td class="p-2 border">Cat‑like cry, microcephaly, cognitive impairment</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button onclick="openQuiz('chromosomal')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- SECTION 3: Teratogens -->
+            <section id="teratogens" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-prenatal pb-3"><i class="fa-solid fa-skull-crossbones text-prenatal mr-4"></i> Teratogens: Agents Causing Birth Defects</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div class="bg-red-50 p-4 rounded-xl">
+                            <h3 class="font-bold text-red-800">Common Teratogens</h3>
+                            <ul class="list-disc pl-5 text-sm">
+                                <li><strong>Infections (TORCH):</strong> Toxoplasmosis, Rubella, CMV, Herpes, Syphilis</li>
+                                <li><strong>Drugs:</strong> Alcohol (FAS), Isotretinoin, Valproic acid, Warfarin, ACE inhibitors</li>
+                                <li><strong>Radiation:</strong> High‑dose ionizing radiation (microcephaly)</li>
+                                <li><strong>Maternal conditions:</strong> Uncontrolled diabetes, hyperthermia</li>
+                                <li><strong>Environmental:</strong> Lead, mercury, pesticides</li>
+                            </ul>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-xl">
+                            <h3 class="font-bold text-green-800">Prevention & Nursing Role</h3>
+                            <ul class="list-disc pl-5 text-sm">
+                                <li>Avoid alcohol & unprescribed drugs during pregnancy</li>
+                                <li>Rubella vaccine pre‑pregnancy (avoid pregnancy 1 month post‑vaccine)</li>
+                                <li>Folic acid 400‑800 mcg to prevent NTD</li>
+                                <li>Control maternal diabetes, fever</li>
+                                <li>Safe food handling (Toxoplasmosis: avoid cat litter, raw meat)</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="bg-amber-100 p-3 rounded-lg mt-2 text-sm"><span class="font-bold">Critical period:</span> Organogenesis (weeks 3–8) – highest sensitivity to teratogens.</div>
+                    <button onclick="openQuiz('teratogens')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- SECTION 4: Fetal Development (Trimesters) -->
+            <section id="fetaldev" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-prenatal pb-3"><i class="fa-solid fa-baby-carriage text-prenatal mr-4"></i> Fetal Development by Trimester</h2>
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="bg-pink-50 p-4 rounded-xl"><h3 class="font-bold">First Trimester (1–13 wks)</h3><ul class="list-disc pl-4 text-xs"><li>Weeks 3–8: organogenesis (heart, neural tube, limbs)</li><li>Heartbeat by 6 weeks</li><li>External genitalia form by 12 weeks</li><li>Most vulnerable to teratogens</li></ul></div>
+                        <div class="bg-purple-50 p-4 rounded-xl"><h3 class="font-bold">Second Trimester (14–27 wks)</h3><ul class="list-disc pl-4 text-xs"><li>Fetal movement (quickening) 16–20 wks</li><li>Lanugo, vernix caseosa appear</li><li>Alveoli form in lungs (viability ~24 weeks)</li><li>Rapid growth & myelination</li></ul></div>
+                        <div class="bg-indigo-50 p-4 rounded-xl"><h3 class="font-bold">Third Trimester (28–40 wks)</h3><ul class="list-disc pl-4 text-xs"><li>Surfactant production (lung maturity)</li><li>Subcutaneous fat deposition</li><li>Head engagement (lightening) near term</li><li>Fetal immune system matures</li></ul></div>
+                    </div>
+                    <div class="mt-4 p-3 bg-slate-100 rounded"><i class="fa-regular fa-clock"></i> <strong>Viability:</strong> Approximately 24 weeks gestation, but requires intensive care.</div>
+                    <button onclick="openQuiz('fetaldev')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- SECTION 5: Prenatal Diagnostics -->
+            <section id="prenataldx" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-prenatal pb-3"><i class="fa-solid fa-microscope text-prenatal mr-4"></i> Prenatal Diagnostic Tests</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm border">
+                            <thead class="bg-prenatal text-white"><tr><th class="p-2">Test</th><th class="p-2">Timing</th><th class="p-2">Purpose / Key Info</th></tr></thead>
+                            <tbody>
+                                <tr><td class="p-2 border">Ultrasound</td><td class="p-2 border">Any trimester</td><td class="p-2 border reveal-text">Confirm viability, dating, anomalies, placental location</td></tr>
+                                <tr class="bg-slate-50"><td class="p-2 border">Maternal serum AFP (MSAFP)</td><td class="p-2 border">15–20 wks</td><td class="p-2 border reveal-text">↑AFP = NTD; ↓AFP = Down syndrome</td></tr>
+                                <tr><td class="p-2 border">Chorionic villus sampling (CVS)</td><td class="p-2 border">10–13 wks</td><td class="p-2 border reveal-text">Placental biopsy; rapid karyotype; risk miscarriage ~0.5%</td></tr>
+                                <tr class="bg-slate-50"><td class="p-2 border">Amniocentesis</td><td class="p-2 border">15–20 wks</td><td class="p-2 border reveal-text">Amniotic fluid; karyotype, AFP, lung maturity (late). Miscarriage risk ~0.3%</td></tr>
+                                <tr><td class="p-2 border">Non‑stress test (NST)</td><td class="p-2 border">≥28 wks</td><td class="p-2 border reveal-text">Fetal reactivity; reactive = 2 accelerations in 20 min</td></tr>
+                                <tr class="bg-slate-50"><td class="p-2 border">Biophysical profile (BPP)</td><td class="p-2 border">≥28 wks</td><td class="p-2 border reveal-text">5 components: breathing, movement, tone, AFI, NST; score 8–10 normal</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button onclick="openQuiz('prenataldx')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- SECTION 6: Rh Incompatibility -->
+            <section id="rh" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-prenatal pb-3"><i class="fa-solid fa-hand-holding-heart text-prenatal mr-4"></i> Rh Incompatibility & Hemolytic Disease</h2>
+                    <p><strong>Risk:</strong> Rh‑negative mother, Rh‑positive fetus. Sensitization occurs when fetal blood enters maternal circulation (delivery, abortion, trauma).</p>
+                    <p><strong>Prevention:</strong> Rh immune globulin (RhoGAM) at <span class="reveal-text font-bold">28 weeks gestation</span> and within 72 hours postpartum if infant Rh‑positive. Also after miscarriage, ectopic, or invasive procedures.</p>
+                    <p><strong>Consequences without prophylaxis:</strong> Maternal anti‑D antibodies cross placenta in subsequent pregnancies → hemolysis → fetal anemia, hydrops, kernicterus.</p>
+                    <p><strong>Diagnosis in newborn:</strong> Direct Coombs test positive; elevated bilirubin.</p>
+                    <div class="bg-red-100 p-3 rounded-lg mt-2"><i class="fa-regular fa-bell"></i> <strong>Note:</strong> ABO incompatibility is usually milder and can occur in first pregnancy.</div>
+                    <button onclick="openQuiz('rh')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- SECTION 7: Mnemonics -->
+            <section id="mnemonics" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-prenatal pb-3"><i class="fa-solid fa-brain text-prenatal mr-4"></i> Mnemonics & Quick Review</h2>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="bg-slate-100 p-4 rounded-xl"><span class="font-black">TORCH infections</span><br> <span class="reveal-text">Toxoplasmosis, Other (syphilis, HBV, HIV), Rubella, CMV, Herpes</span></div>
+                        <div class="bg-slate-100 p-4 rounded-xl"><span class="font-black">Teratogenic drugs to remember</span><br> <span class="reveal-text">ACE inhibitors, Alcohol, Isotretinoin, Valproate, Warfarin, Lithium, Phenytoin</span></div>
+                        <div class="bg-slate-100 p-4 rounded-xl"><span class="font-black">Down syndrome features</span><br> <span class="reveal-text">Upward slanting eyes, simian crease, hypotonia, flat nasal bridge, single palmar crease</span></div>
+                        <div class="bg-slate-100 p-4 rounded-xl"><span class="font-black">First trimester screening</span><br> <span class="reveal-text">Nuchal translucency + PAPP‑A + hCG → risk for trisomies</span></div>
+                        <div class="bg-slate-100 p-4 rounded-xl"><span class="font-black">Amniocentesis vs CVS</span><br> <span class="reveal-text">CVS earlier (10–13w), amniocentesis later (15–20w); CVS cannot detect NTD</span></div>
+                        <div class="bg-slate-100 p-4 rounded-xl"><span class="font-black">Fetal lung maturity tests</span><br> <span class="reveal-text">L/S ratio ≥2:1, presence of phosphatidylglycerol (PG)</span></div>
+                    </div>
+                    <button onclick="openQuiz('mnemonics')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Final Exam</button>
+                </div>
+            </section>
+
+            <!-- FINAL EXAM SECTION -->
+            <section id="final_quiz_sec" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center min-h-[60vh] flex flex-col justify-center items-center">
+                    <i class="fa-solid fa-graduation-cap text-8xl text-amber-500 mb-6"></i>
+                    <h2 class="text-4xl font-black text-slate-800 mb-4">Final Exam: Concepts Before Birth</h2>
+                    <p class="text-lg text-slate-600 mb-8 max-w-2xl">40 mixed questions covering genetics, teratogens, fetal development, prenatal tests, and Rh incompatibility. Score ≥75% to pass.</p>
+                    <button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-slate-800 text-white font-black py-4 rounded-xl shadow-md text-xl">Start Final Exam</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Quiz Modal -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h2 id="quiz-title" class="text-3xl font-black text-slate-800 mb-2"></h2>
+            <p class="text-slate-600 mb-6 font-medium border-b pb-4">Score ≥75% to unlock next section or pass final.</p>
+            <div id="quiz-questions-container" class="space-y-4"></div>
+            <button id="quiz-submit-btn" onclick="submitQuiz()" class="mt-8 w-full bg-prenatal text-white font-bold py-4 rounded-xl shadow-lg">Submit Answers</button>
+            <div id="quiz-result-container" class="hidden mt-6 p-4 rounded-xl bg-slate-100"></div>
+        </div>
+    </div>
+
+    <script>
+        let unlockedSections = ['home'];
+        // QUIZZES for each module (7–10 questions)
+        const quizzes = {
+            genetics: { title: "Genetic Inheritance", next: "chromosomal", questions: [
+                { q: "A child has cystic fibrosis. Both parents are carriers. What recurrence risk?", options: ["0%", "25%", "50%", "75%"], ans: 1 },
+                { q: "Which disorder follows autosomal dominant inheritance?", options: ["Hemophilia", "Huntington's disease", "Tay-Sachs", "PKU"], ans: 1 },
+                { q: "X-linked recessive disorders are more common in:", options: ["Females", "Males", "Both equally", "Only in firstborn"], ans: 1 },
+                { q: "A couple with a child with Down syndrome wants genetic counseling. The most important next step is:", options: ["Karyotyping of parents", "Amniocentesis", "Ultrasound only", "No further testing"], ans: 0 },
+                { q: "Which of the following is an indication for prenatal genetic counseling?", options: ["Maternal age 32", "Previous preterm birth", "Family history of muscular dystrophy", "Gestational diabetes"], ans: 2 },
+                { q: "If a father has an autosomal dominant disorder, his children have a _____% chance of inheriting it.", options: ["25", "50", "75", "100"], ans: 1 },
+                { q: "PKU is an autosomal recessive disorder that can cause intellectual disability unless:", options: ["Iron supplement", "Dietary restriction of phenylalanine", "Gene therapy at birth", "High protein diet"], ans: 1 },
+                { q: "Hemophilia A is an example of:", options: ["Autosomal dominant", "Autosomal recessive", "X-linked recessive", "Mitochondrial"], ans: 2 },
+                { q: "A woman whose brother has Duchenne muscular dystrophy (X-linked) wants to know her carrier risk. She is most likely:", options: ["0%", "25%", "50%", "100% carrier"], ans: 2 },
+                { q: "Which test is used to diagnose chromosomal abnormalities prenatally from fetal cells in amniotic fluid?", options: ["MSAFP", "Amniocentesis", "Cordocentesis", "NST"], ans: 1 }
+            ]},
+            chromosomal: { title: "Chromosomal Disorders", next: "teratogens", questions: [
+                { q: "Turner syndrome karyotype is:", options: ["47,XXY", "45,XO", "47,XY+21", "46,XX/46,XY"], ans: 1 },
+                { q: "Which syndrome is associated with a cat‑like cry?", options: ["Down", "Edwards", "Cri‑du‑chat", "Klinefelter"], ans: 2 },
+                { q: "Trisomy 18 is also known as:", options: ["Down syndrome", "Patau syndrome", "Edwards syndrome", "Turner syndrome"], ans: 2 },
+                { q: "A newborn with rocker‑bottom feet, low‑set ears, and severe cognitive delay likely has:", options: ["Trisomy 13", "Trisomy 18", "Trisomy 21", "45,XO"], ans: 1 },
+                { q: "Klinefelter syndrome (47,XXY) clinical features include:", options: ["Short stature, webbed neck", "Tall stature, small testes, gynecomastia", "Simian crease, hypotonia", "Cat‑like cry"], ans: 1 },
+                { q: "Which chromosomal disorder has the highest association with congenital heart defects (AV canal)?", options: ["Turner", "Klinefelter", "Down syndrome", "Cri‑du‑chat"], ans: 2 },
+                { q: "A child with microcephaly, cleft lip/palate, and polydactyly most likely has:", options: ["Trisomy 13", "Trisomy 18", "Trisomy 21", "45,XO"], ans: 0 },
+                { q: "Mosaicism in Turner syndrome may result in:", options: ["Milder phenotype with some ovarian function", "Complete absence of all features", "Only males affected", "No clinical signs"], ans: 0 },
+                { q: "Which of the following is associated with advanced paternal age?", options: ["Down syndrome", "Turner syndrome", "Klinefelter syndrome", "Achondroplasia (new mutation)"], ans: 3 },
+                { q: "A prenatal diagnosis of Trisomy 21 is confirmed by:", options: ["Maternal serum AFP", "Nuchal translucency alone", "Karyotyping via CVS or amniocentesis", "Ultrasound only"], ans: 2 }
+            ]},
+            teratogens: { title: "Teratogens & Prevention", next: "fetaldev", questions: [
+                { q: "The period of greatest susceptibility to teratogens is:", options: ["First 2 weeks", "Organogenesis (3–8 weeks)", "Second trimester", "Third trimester"], ans: 1 },
+                { q: "Which infection is associated with hydrocephalus, intracranial calcifications, and chorioretinitis?", options: ["Rubella", "Cytomegalovirus", "Toxoplasmosis", "Herpes"], ans: 2 },
+                { q: "Fetal alcohol syndrome is characterized by:", options: ["Microcephaly, smooth philtrum, thin upper lip", "Macrocephaly", "Hydrocephalus", "Neural tube defects"], ans: 0 },
+                { q: "Which medication is a known teratogen (category X) that causes limb reduction defects?", options: ["Acetaminophen", "Isotretinoin (Accutane)", "Penicillin", "Insulin"], ans: 1 },
+                { q: "A pregnant woman with active rubella during first trimester is at risk for:", options: ["Preterm labor only", "Congenital rubella syndrome (heart, eye, hearing defects)", "Maternal death", "Gestational diabetes"], ans: 1 },
+                { q: "To prevent neural tube defects, women should take:", options: ["Iron", "Folic acid", "Vitamin C", "Calcium"], ans: 1 },
+                { q: "Which of the following is NOT a TORCH infection?", options: ["Toxoplasmosis", "Rubella", "Cytomegalovirus", "Influenza"], ans: 3 },
+                { q: "Maternal hyperthermia (fever >38.9°C) during embryogenesis may cause:", options: ["Neural tube defects", "Clubfoot", "Cleft lip", "All of the above"], ans: 3 },
+                { q: "Which food should be avoided to prevent listeriosis?", options: ["Pasteurized milk", "Unpasteurized soft cheeses", "Cooked eggs", "Washed fruits"], ans: 1 },
+                { q: "A woman prescribed valproic acid for seizures should be counseled about:", options: ["Increased risk of neural tube defects", "No risk", "Risk only to father", "Only affects third trimester"], ans: 0 }
+            ]},
+            fetaldev: { title: "Fetal Development", next: "prenataldx", questions: [
+                { q: "Quickening is usually felt by the mother at:", options: ["8–10 weeks", "12–14 weeks", "16–20 weeks", "24–28 weeks"], ans: 2 },
+                { q: "The fetal heart begins to beat at approximately:", options: ["3 weeks", "6 weeks", "8 weeks", "12 weeks"], ans: 1 },
+                { q: "Vernix caseosa and lanugo are present by:", options: ["10 weeks", "16 weeks", "20 weeks", "28 weeks"], ans: 2 },
+                { q: "Surfactant production (lung maturity) begins around:", options: ["20 weeks", "24 weeks", "28 weeks", "34 weeks"], ans: 1 },
+                { q: "At which gestational age is the fetus generally considered viable (with intensive care)?", options: ["20 weeks", "24 weeks", "28 weeks", "32 weeks"], ans: 1 },
+                { q: "The neural tube closes during which week of development?", options: ["3rd–4th week", "8th week", "12th week", "16th week"], ans: 0 },
+                { q: "Fetal movement (quickening) is usually first detected by the mother in:", options: ["Primigravida 18–20 weeks", "Primigravida 12 weeks", "Multipara 24 weeks", "Any pregnancy at 10 weeks"], ans: 0 },
+                { q: "The placenta becomes the primary source of hormone production after:", options: ["8 weeks", "12 weeks", "16 weeks", "20 weeks"], ans: 1 },
+                { q: "Which of the following develops from the mesoderm?", options: ["Nervous system", "Muscles and skeleton", "Lining of gut", "Respiratory epithelium"], ans: 1 },
+                { q: "At 12 weeks gestation, the fetus can:", options: ["Breathe air", "Swallow and make sucking motions", "Survive ex utero", "Open eyes fully"], ans: 1 }
+            ]},
+            prenataldx: { title: "Prenatal Diagnostics", next: "rh", questions: [
+                { q: "Chorionic villus sampling is typically performed at:", options: ["8–10 weeks", "10–13 weeks", "15–20 weeks", "24–28 weeks"], ans: 1 },
+                { q: "Which test is used to assess fetal lung maturity?", options: ["MSAFP", "L/S ratio in amniotic fluid", "NST", "BPP"], ans: 1 },
+                { q: "A reactive non‑stress test is defined as:", options: ["2 accelerations of 15 bpm for 15 sec in 20 min", "No accelerations", "Late decelerations", "Variable decelerations"], ans: 0 },
+                { q: "Elevated MSAFP may indicate:", options: ["Down syndrome", "Neural tube defect", "Trisomy 18", "Normal finding"], ans: 1 },
+                { q: "What is a major advantage of CVS over amniocentesis?", options: ["Lower miscarriage risk", "Earlier diagnosis (10–13 weeks)", "Detects NTD", "Less pain"], ans: 1 },
+                { q: "Biophysical profile includes all EXCEPT:", options: ["Fetal breathing", "Amniotic fluid volume", "Maternal blood pressure", "Fetal tone"], ans: 2 },
+                { q: "A pregnant woman at 18 weeks with history of neural tube defect in previous child should have:", options: ["CVS", "Targeted ultrasound and MSAFP", "NST", "Cordocentesis"], ans: 1 },
+                { q: "Amniocentesis carries a miscarriage risk of approximately:", options: ["0.1%", "0.3%", "1%", "2%"], ans: 1 },
+                { q: "Fetal nuchal translucency measurement is done at:", options: ["8–10 weeks", "11–14 weeks", "16–18 weeks", "20–24 weeks"], ans: 1 },
+                { q: "Percutaneous umbilical blood sampling (PUBS) is used to:", options: ["Diagnose neural tube defects", "Obtain fetal blood for karyotype or transfusion", "Measure amniotic fluid", "Assess placental position"], ans: 1 }
+            ]},
+            rh: { title: "Rh Incompatibility", next: "mnemonics", questions: [
+                { q: "Rh immune globulin (RhoGAM) is given to Rh‑negative women at:", options: ["12 weeks", "28 weeks and postpartum if baby Rh+", "Only after delivery", "36 weeks"], ans: 1 },
+                { q: "A sensitized Rh‑negative mother has anti‑D antibodies. Her next Rh‑positive fetus is at risk for:", options: ["Preterm labor", "Hemolytic disease of the newborn", "Gestational diabetes", "Placenta previa"], ans: 1 },
+                { q: "Direct Coombs test on cord blood is positive. This indicates:", options: ["Maternal infection", "Antibodies attached to fetal RBCs", "Jaundice is physiologic", "ABO incompatibility only"], ans: 1 },
+                { q: "RhoGAM is also indicated after:", options: ["Miscarriage, abortion, ectopic pregnancy, amniocentesis", "Normal spontaneous delivery only", "Rubella vaccination", "Urinary tract infection"], ans: 0 },
+                { q: "The antibody responsible for hemolytic disease of the newborn in Rh incompatibility is:", options: ["IgM", "IgG", "IgA", "IgE"], ans: 1 },
+                { q: "What is the purpose of RhoGAM?", options: ["Destroy fetal RBCs", "Prevent maternal antibody formation against Rh factor", "Increase maternal hemoglobin", "Treat fetal anemia"], ans: 1 },
+                { q: "An Rh‑negative woman with an Rh‑positive baby delivers. She did not receive RhoGAM. She is now:", options: ["Sensitized for next pregnancy", "Immune to rubella", "Permanently sterile", "At risk for postpartum hemorrhage"], ans: 0 },
+                { q: "Hydrops fetalis in Rh disease is due to:", options: ["Severe anemia and heart failure", "Infection", "Renal agenesis", "Neural tube defect"], ans: 0 },
+                { q: "Kernicterus is a complication of:", options: ["Severe unconjugated hyperbilirubinemia", "Maternal hypotension", "Fetal alcohol syndrome", "TORCH infection"], ans: 0 },
+                { q: "ABO incompatibility most often occurs when mother is type ___ and infant is type ____.", options: ["A, B", "O, A or B", "B, AB", "AB, O"], ans: 1 }
+            ]},
+            mnemonics: { title: "Mnemonics Review", next: "final_quiz_sec", questions: [
+                { q: "The TORCH mnemonic includes all EXCEPT:", options: ["Toxoplasmosis", "Rubella", "Cytomegalovirus", "HIV (other category includes HIV but TORCH classic is herpes)"], ans: 3 },
+                { q: "L/S ratio ≥2:1 indicates:", options: ["Neural tube defect", "Fetal lung maturity", "Placental insufficiency", "Maternal diabetes"], ans: 1 },
+                { q: "Which mnemonic helps recall Down syndrome features?", options: ["Rocker bottom feet", "Simian crease, hypotonia, upward slant", "Webbed neck", "Cat‑like cry"], ans: 1 },
+                { q: "The most teratogenic period is organogenesis (weeks ____).", options: ["0–2", "3–8", "9–12", "13–16"], ans: 1 },
+                { q: "What does the mnemonic 'SURF' stand for in fetal lung maturity?", options: ["Surfactant, Umbilical flow, Rh, Fetal tone", "Lecithin/sphingomyelin ratio", "Sulfatide unrelated"], ans: 1 },
+                { q: "Which vitamin significantly reduces NTD risk when taken periconceptually?", options: ["Vitamin A", "Folic acid", "Vitamin C", "Vitamin D"], ans: 1 },
+                { q: "Amniocentesis is done at ___ weeks. Fill mnemonic: '15‑20'", options: ["10‑13", "15‑20", "24‑28", "35‑37"], ans: 1 },
+                { q: "A pregnant woman with epilepsy taking valproate should be counseled about increased risk of:", options: ["NTD (spina bifida)", "Cleft lip", "Cardiac defects", "Limb reduction"], ans: 0 },
+                { q: "The 'quad screen' includes AFP, hCG, estriol, and:", options: ["Progesterone", "Inhibin A", "PAPP‑A", "Testosterone"], ans: 1 },
+                { q: "Which of the following tests can diagnose fetal anemia via cordocentesis?", options: ["NST", "BPP", "PUBS", "MSAFP"], ans: 2 }
+            ]}
+        };
+        // Build final 40-item quiz from all previous module questions (approx 7 per module)
+        let finalQ = [];
+        for(let sec of ['genetics','chromosomal','teratogens','fetaldev','prenataldx','rh']) {
+            finalQ.push(...quizzes[sec].questions.slice(0,6));
+        }
+        finalQ.push(...quizzes.mnemonics.questions.slice(0,4));
+        while(finalQ.length < 40) finalQ.push({ q: "What is the most common cause of intellectual disability of genetic origin?", options: ["Fragile X syndrome", "Down syndrome", "Klinefelter", "Turner"], ans: 1 });
+        quizzes.final_quiz = { title: "Final Exam: Concepts Before Birth (40 Items)", next: null, questions: finalQ };
+
+        let currentQuiz = null;
+
+        function unlockFirstSection() { if(!unlockedSections.includes('genetics')) { unlockedSections.push('genetics'); updateSidebarUI(); } showSection('genetics'); }
+        function showSection(sectionId) {
+            if (!unlockedSections.includes(sectionId) && sectionId !== 'home') { alert("Please complete the quiz at the bottom of the previous section to unlock this content."); return; }
+            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(sectionId)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('bg-prenatal-light','text-prenatal-dark','border-r-4','border-prenatal-dark'));
+            const activeBtn = document.getElementById('btn-'+sectionId);
+            if(activeBtn) activeBtn.classList.add('bg-prenatal-light','text-prenatal-dark','border-r-4','border-prenatal-dark');
+            if(window.innerWidth < 768) document.getElementById('sidebar').classList.add('hidden');
+        }
+        function updateSidebarUI() {
+            const sections = ['home','genetics','chromosomal','teratogens','fetaldev','prenataldx','rh','mnemonics','final_quiz_sec'];
+            sections.forEach(sec => {
+                const btn = document.getElementById('btn-'+sec);
+                if(!btn) return;
+                const lock = btn.querySelector('.fa-lock'), icon = btn.querySelector('.nav-icon');
+                if(unlockedSections.includes(sec) || sec==='home') { btn.classList.remove('locked-section'); if(lock) lock.classList.add('hidden'); if(icon) icon.classList.remove('hidden'); }
+                else { btn.classList.add('locked-section'); if(lock) lock.classList.remove('hidden'); if(icon) icon.classList.add('hidden'); }
+            });
+        }
+        function openQuiz(sectionId) { currentQuiz = sectionId; const qd = quizzes[sectionId]; if(!qd) return; document.getElementById('quiz-title').innerText = qd.title; const container = document.getElementById('quiz-questions-container'); container.innerHTML = ''; qd.questions.forEach((q, idx) => { let html = `<div class="bg-slate-50 p-4 rounded-xl mb-4"><p class="font-bold mb-3">${idx+1}. ${q.q}</p><div class="space-y-2">`; q.options.forEach((opt,oi) => { html += `<label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-white cursor-pointer"><input type="radio" name="q${idx}" value="${oi}" class="form-radio text-prenatal"><span>${opt}</span></label>`; }); html += `</div><div class="feedback-${idx} text-sm mt-2 hidden"></div></div>`; container.innerHTML += html; }); document.getElementById('quiz-submit-btn').classList.remove('hidden'); document.getElementById('quiz-result-container').classList.add('hidden'); document.getElementById('quiz-modal').classList.remove('hidden'); }
+        function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz() {
+            const qd = quizzes[currentQuiz];
+            if(!qd) return;
+            let score=0;
+            for(let i=0;i<qd.questions.length;i++) {
+                const sel = document.querySelector(`input[name="q${i}"]:checked`);
+                if(sel && parseInt(sel.value)===qd.questions[i].ans) score++;
+                const fbDiv = document.querySelector(`.feedback-${i}`);
+                if(fbDiv){
+                    fbDiv.classList.remove('hidden');
+                    const correctTxt = qd.questions[i].options[qd.questions[i].ans];
+                    if(sel && parseInt(sel.value)===qd.questions[i].ans) { fbDiv.innerHTML='<span class="text-green-700">✓ Correct</span>'; fbDiv.parentElement?.classList.add('quiz-feedback-correct'); }
+                    else { const selectedTxt = sel? qd.questions[i].options[parseInt(sel.value)]:"No answer"; fbDiv.innerHTML=`<span class="text-red-700">✗ Incorrect. Correct: ${correctTxt}. You answered: ${selectedTxt}</span>`; fbDiv.parentElement?.classList.add('quiz-feedback-wrong'); }
+                }
+            }
+            let percent = (score/qd.questions.length)*100;
+            let resultDiv = document.getElementById('quiz-result-container');
+            document.getElementById('quiz-submit-btn').classList.add('hidden');
+            resultDiv.classList.remove('hidden');
+            if(percent>=75){
+                if(currentQuiz==='final_quiz'){ resultDiv.innerHTML=`<div class="text-green-600 text-4xl text-center">🎉 Excellent! Score ${score}/${qd.questions.length} (${percent}%)<br>Mastered Concepts Before Birth</div><button onclick="closeQuiz()" class="mt-4 bg-prenatal text-white px-6 py-2 rounded-xl">Close</button>`; return; }
+                if(quizzes[currentQuiz].next && !unlockedSections.includes(quizzes[currentQuiz].next)) unlockedSections.push(quizzes[currentQuiz].next);
+                if(quizzes[currentQuiz].next === 'mnemonics' && !unlockedSections.includes('final_quiz_sec')) unlockedSections.push('final_quiz_sec');
+                updateSidebarUI();
+                resultDiv.innerHTML=`<div class="text-green-600 text-3xl text-center">✅ Passed! (${score}/${qd.questions.length})</div><button onclick="closeQuiz(); showSection('${quizzes[currentQuiz].next}')" class="mt-4 bg-green-600 text-white px-6 py-2 rounded-xl">Unlock Next Section</button>`;
+            } else { resultDiv.innerHTML=`<div class="text-red-600 text-3xl text-center">❌ Failed: ${score}/${qd.questions.length} (${percent}%)<br>Need 75%</div><button onclick="openQuiz('${currentQuiz}')" class="mt-4 bg-slate-600 text-white px-6 py-2 rounded-xl">Try Again</button>`; }
+        }
+        function toggleRecallMode() { const active = !document.body.classList.contains('recall-mode'); const toggle=document.getElementById('recall-toggle'),knob=document.getElementById('recall-knob'); if(active){ document.body.classList.add('recall-mode'); toggle.classList.add('bg-prenatal-dark'); knob.classList.add('translate-x-6'); } else { document.body.classList.remove('recall-mode'); toggle.classList.remove('bg-prenatal-dark'); knob.classList.remove('translate-x-6'); } }
+        function toggleMobileMenu() { const s=document.getElementById('sidebar'); if(s.classList.contains('hidden')) s.classList.remove('hidden','flex','absolute','h-full','z-50'); else s.classList.add('hidden'); }
+        document.addEventListener('DOMContentLoaded', () => { updateSidebarUI(); document.querySelectorAll('.reveal-text').forEach(el => el.addEventListener('click', function(){ if(document.body.classList.contains('recall-mode')) this.classList.toggle('revealed'); })); });
+    </script>
+</body>
+</html>
